@@ -23,6 +23,67 @@ import {
 } from 'react-native-gesture-handler';
 import { Carousel } from 'react-native-reanimated-carousel';
 
+type DashboardMetric = {
+  label: string;
+  value: number | string;
+  accentColor?: string;
+};
+
+function DashboardSectionHeader({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <Box className="mb-4 rounded-2xl border border-border bg-card p-4">
+      <Heading className="text-xl font-bold text-foreground">
+        {title}
+      </Heading>
+      <Text className="mt-1 text-sm text-muted-foreground">
+        {description}
+      </Text>
+    </Box>
+  );
+}
+
+function MetricGrid({ metrics }: { metrics: DashboardMetric[] }) {
+  return (
+    <VStack space="sm">
+      {Array.from({ length: Math.ceil(metrics.length / 2) }, (_, rowIndex) => {
+        const rowMetrics = metrics.slice(rowIndex * 2, rowIndex * 2 + 2);
+
+        return (
+          <Box key={rowIndex} className="flex-row gap-3">
+            {rowMetrics.map((metric) => (
+              <Box
+                key={metric.label}
+                className="min-h-24 flex-1 rounded-2xl border border-border bg-card p-4"
+              >
+                <Box
+                  className="mb-3 h-1.5 w-8 rounded-full"
+                  style={{ backgroundColor: metric.accentColor ?? "#64748b" }}
+                />
+                <Text className="text-xs leading-4 text-muted-foreground">
+                  {metric.label}
+                </Text>
+                <Text
+                  className="mt-1 text-2xl font-bold text-foreground"
+                  style={metric.accentColor ? { color: metric.accentColor } : undefined}
+                >
+                  {metric.value}
+                </Text>
+              </Box>
+            ))}
+            {rowMetrics.length === 1 && <Box className="flex-1" />}
+          </Box>
+        );
+      })}
+    </VStack>
+  );
+}
+
 function OrganizationsTab({
   orgBriefData,
   refreshing,
@@ -51,11 +112,10 @@ function OrganizationsTab({
       }
       stickyHeaderIndices={[0]}
     >
-      <Box className="bg-gray-800 rounded p-2 mb-2">
-        <Heading className="text-center text-white">
-          Organizations
-        </Heading>
-      </Box>
+      <DashboardSectionHeader
+        title="Organizations"
+        description="A quick look at your teams and resources."
+      />
       <Accordion
         type="single"
         isCollapsible={true}
@@ -65,7 +125,7 @@ function OrganizationsTab({
           <AccordionItem
             key={org.id}
             value={`org-${org.id}`}
-            className="border border-white mb-2 rounded p-2"
+            className="mb-3 rounded-2xl border border-border bg-card px-4"
           >
             <AccordionHeader>
               <AccordionTrigger>
@@ -81,36 +141,31 @@ function OrganizationsTab({
               </AccordionTrigger>
             </AccordionHeader>
 
-            <AccordionContent className="border border-gray-500 rounded p-2">
+            <AccordionContent className="border-t border-border py-3">
               <VStack space="sm">
-                <Box className="flex-row">
-                  <Text className="font-bold">Owner: </Text>
-                  <Text>{org.owner.name}</Text>
+                <Box className="flex-row justify-between">
+                  <Text className="text-muted-foreground">Owner</Text>
+                  <Text className="font-semibold">{org.owner.name}</Text>
                 </Box>
 
-                <Box className="flex-row">
-                  <Text className="font-bold">Members: </Text>
-                  <Text>{org.members_count}</Text>
+                <Box className="flex-row justify-between">
+                  <Text className="text-muted-foreground">Members</Text>
+                  <Text className="font-semibold">{org.members_count}</Text>
                 </Box>
 
-                <Box className="flex-row">
-                  <Text className="font-bold">Livestocks: </Text>
-                  <Text className="text-green-500">
-                    {org.livestocks.plant}
-                  </Text>
-                  <Text> / </Text>
-                  <Text className="text-blue-500">
-                    {org.livestocks.fish}
-                  </Text>
-                  <Text> : </Text>
-                  <Text className="text-yellow-500">
-                    {org.livestocks.total}
+                <Box className="flex-row justify-between">
+                  <Text className="text-muted-foreground">Livestock</Text>
+                  <Text className="font-semibold">
+                    <Text className="text-green-500">{org.livestocks.plant}</Text>
+                    <Text className="text-foreground"> plants · </Text>
+                    <Text className="text-blue-500">{org.livestocks.fish}</Text>
+                    <Text className="text-foreground"> fish · {org.livestocks.total} total</Text>
                   </Text>
                 </Box>
 
-                <Box className="flex-row">
-                  <Text className="font-bold">Sensors: </Text>
-                  <Text>{org.sensors_count}</Text>
+                <Box className="flex-row justify-between">
+                  <Text className="text-muted-foreground">Sensors</Text>
+                  <Text className="font-semibold">{org.sensors_count}</Text>
                 </Box>
               </VStack>
             </AccordionContent>
@@ -140,40 +195,23 @@ function MembersTab({
   }
 
   return (
-    <>
-    <Box className="bg-gray-800 rounded p-2 mb-2">
-      <Heading className="text-center text-white">
-        Members
-      </Heading>
-    </Box>
-      <VStack space='sm'>
-        <Box className='flex-row border border-dashed border-gray-500 rounded p-2 justify-center'>
-          <Text className='font-bold'>Total Members: </Text>
-          <Text>{membersBriefData.total}</Text>
-        </Box>
-        <Box className='flex-row border border-dashed border-gray-500 rounded p-2 justify-center'>
-          <Text className='font-bold'>Active Members: </Text>
-          <Text>{membersBriefData.active}</Text>
-        </Box>
-        <Box className='flex-row border border-dashed border-gray-500 rounded p-2 justify-center'>
-          <Text className='font-bold'>Inactive Members: </Text>
-          <Text>{membersBriefData.inactive}</Text>
-        </Box>
-        <Box className='flex-row border border-dashed border-gray-500 rounded p-2 justify-center'>
-          <Text className='font-bold'>Admin Members: </Text>
-          <Text>{membersBriefData.roles.admin}</Text>
-        </Box>
-        <Box className='flex-row border border-dashed border-gray-500 rounded p-2 justify-center'>
-          <Text className='font-bold'>Observer Members: </Text>
-          <Text>{membersBriefData.roles.observer}</Text>
-        </Box>
-        <Box className='flex-row border border-dashed border-gray-500 rounded p-2 justify-center'>
-          <Text className='font-bold'>Maintenance Members: </Text>
-          <Text>{membersBriefData.roles.maintenance}</Text>
-        </Box>
-      </VStack>
-    </>
-  )
+    <VStack space="md">
+      <DashboardSectionHeader
+        title="Members"
+        description="People and roles in your organization."
+      />
+      <MetricGrid
+        metrics={[
+          { label: "Total members", value: membersBriefData.total },
+          { label: "Active", value: membersBriefData.active, accentColor: "#22c55e" },
+          { label: "Inactive", value: membersBriefData.inactive, accentColor: "#f87171" },
+          { label: "Admins", value: membersBriefData.roles.admin, accentColor: "#60a5fa" },
+          { label: "Observers", value: membersBriefData.roles.observer, accentColor: "#a78bfa" },
+          { label: "Maintenance", value: membersBriefData.roles.maintenance, accentColor: "#fbbf24" },
+        ]}
+      />
+    </VStack>
+  );
 }
 
 function LivestockTab({
@@ -201,67 +239,36 @@ function LivestockTab({
 
     return (
       <ScrollView stickyHeaderIndices={[0]}>
-        <Box className="bg-gray-800 rounded p-2 mb-2">
-          <Heading className="text-center text-white">
-            Livestocks
-          </Heading>
+        <DashboardSectionHeader
+          title="Livestock"
+          description="Plants, fish, harvests, and recent activity."
+        />
+        <MetricGrid
+          metrics={[
+            { label: "Total livestock", value: livestockBriefData.total },
+            { label: "Plants", value: livestockBriefData.plant, accentColor: "#22c55e" },
+            { label: "Fish", value: livestockBriefData.fish, accentColor: "#3b82f6" },
+            { label: "Harvested", value: livestockBriefData.harvested, accentColor: "#fbbf24" },
+          ]}
+        />
+        <Divider className="my-2" />
+        <Box className="mb-1">
+          <Heading className="text-lg font-bold text-foreground">Livestock activity</Heading>
+          <Text className="mt-1 text-sm text-muted-foreground">Logs and concerns across your livestock.</Text>
         </Box>
-        <VStack space="sm">
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-yellow-500">Total Livestocks: </Text>
-                <Text>{livestockBriefData.total}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-green-500">Total Plant Livestocks: </Text>
-                <Text>{livestockBriefData.plant}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-blue-500">Total Fish Livestocks: </Text>
-                <Text>{livestockBriefData.fish}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold">Total Harvested Livestocks: </Text>
-                <Text>{livestockBriefData.harvested}</Text>
-            </Box>
-            <Divider className='mt-2' />
-            <Heading className='text-center mt-2 mb-2'>Livestock Logs</Heading>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold">Total Livestocks Logs: </Text>
-                <Text>{livestockLogsBriefData.total}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold">Total Logs: </Text>
-                <Text>{livestockLogsBriefData.logs}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold">Total Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.total}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold">Total Open Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.open}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold">Total Closed Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.closed}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-green-500">Total Low Severity Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.severity.low}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-yellow-500">Total Moderate Severity Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.severity.moderate}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-orange-500">Total High Severity Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.severity.high}</Text>
-            </Box>
-            <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-                <Text className="font-bold text-red-500">Total Critical Severity Concerns: </Text>
-                <Text>{livestockLogsBriefData.concerns.severity.critical}</Text>
-            </Box>
-        </VStack>
+        <MetricGrid
+          metrics={[
+            { label: "Livestock with logs", value: livestockLogsBriefData.total },
+            { label: "Total logs", value: livestockLogsBriefData.logs },
+            { label: "All concerns", value: livestockLogsBriefData.concerns.total },
+            { label: "Open concerns", value: livestockLogsBriefData.concerns.open, accentColor: "#f87171" },
+            { label: "Closed concerns", value: livestockLogsBriefData.concerns.closed, accentColor: "#22c55e" },
+            { label: "Low severity", value: livestockLogsBriefData.concerns.severity.low, accentColor: "#22c55e" },
+            { label: "Moderate severity", value: livestockLogsBriefData.concerns.severity.moderate, accentColor: "#fbbf24" },
+            { label: "High severity", value: livestockLogsBriefData.concerns.severity.high, accentColor: "#fb923c" },
+            { label: "Critical severity", value: livestockLogsBriefData.concerns.severity.critical, accentColor: "#ef4444" },
+          ]}
+        />
       </ScrollView>
     );
 }
@@ -287,7 +294,6 @@ function SensorsTab({
 
   return (
     <ScrollView
-      stickyHeaderIndices={[0]}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -295,60 +301,30 @@ function SensorsTab({
         />
       }
     >
-      <Box className="bg-gray-800 rounded p-2 mb-2">
-        <Heading className="text-center text-white">
-          Sensors
-        </Heading>
-      </Box>
-
-      <VStack space="sm">
-        <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-          <Text className="font-bold text-yellow-500">
-            Total Sensors:{' '}
-          </Text>
-          <Text>{sensorsBriefData.total}</Text>
+      <VStack space="md">
+        <DashboardSectionHeader
+          title="Sensors"
+          description="Device status and monitoring coverage."
+        />
+        <MetricGrid
+          metrics={[
+            { label: "Total sensors", value: sensorsBriefData.total },
+            { label: "Online", value: sensorsBriefData.online, accentColor: "#22c55e" },
+            { label: "Offline", value: sensorsBriefData.offline, accentColor: "#f87171" },
+          ]}
+        />
+        <Divider className="my-2" />
+        <Box className="mb-1">
+          <Heading className="text-lg font-bold text-foreground">Sensors by purpose</Heading>
+          <Text className="mt-1 text-sm text-muted-foreground">What your devices are measuring.</Text>
         </Box>
-
-        <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-          <Text className="font-bold text-green-500">
-            Online Sensors:{' '}
-          </Text>
-          <Text>{sensorsBriefData.online}</Text>
-        </Box>
-
-        <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-          <Text className="font-bold text-red-500">
-            Offline Sensors:{' '}
-          </Text>
-          <Text>{sensorsBriefData.offline}</Text>
-        </Box>
-
-        <Divider className="mt-2" />
-
-        <Heading className="text-center mt-2 mb-2">
-          Sensors by Purpose
-        </Heading>
-
-        <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-          <Text className="font-bold text-orange-500">
-            Temperature Sensors:{' '}
-          </Text>
-          <Text>{sensorsBriefData.temperature}</Text>
-        </Box>
-
-        <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-          <Text className="font-bold text-blue-500">
-            pH Sensors:{' '}
-          </Text>
-          <Text>{sensorsBriefData.ph}</Text>
-        </Box>
-
-        <Box className="flex-row border border-dashed border-gray-500 rounded p-2 justify-center">
-          <Text className="font-bold text-cyan-500">
-            Water Level Sensors:{' '}
-          </Text>
-          <Text>{sensorsBriefData.water_level}</Text>
-        </Box>
+        <MetricGrid
+          metrics={[
+            { label: "Temperature", value: sensorsBriefData.temperature, accentColor: "#fb923c" },
+            { label: "pH", value: sensorsBriefData.ph, accentColor: "#3b82f6" },
+            { label: "Water level", value: sensorsBriefData.water_level, accentColor: "#06b6d4" },
+          ]}
+        />
       </VStack>
     </ScrollView>
   );
@@ -424,14 +400,23 @@ export default function DashboardScreen() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Box className="mt-3 flex-row items-center justify-center gap-2">
+      <Box className="mx-5 mt-3 flex-row items-center justify-between">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Swipe to explore
+        </Text>
+        <Text className="text-xs font-semibold text-muted-foreground">
+          {String(currentIndex + 1).padStart(2, "0")} / {String(data.length).padStart(2, "0")}
+        </Text>
+      </Box>
+
+      <Box className="mx-5 mt-2 flex-row items-center justify-end gap-2">
         {data.map((_, index) => (
           <Box
             key={index}
             className={
               index === currentIndex
-                ? 'h-2 w-6 rounded-full bg-white'
-                : 'h-2 w-2 rounded-full bg-gray-400'
+                ? 'h-2 w-6 rounded-full bg-primary'
+                : 'h-2 w-2 rounded-full bg-border'
             }
           />
         ))}

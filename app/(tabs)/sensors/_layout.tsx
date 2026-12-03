@@ -1,3 +1,4 @@
+import OrganizationHeaderTitle from "@/components/OrganizationHeaderTitle";
 import { Stack } from "expo-router";
 import { Radar } from "lucide-react-native";
 
@@ -5,7 +6,13 @@ export default function TabLayout() {
     const titleIconSize = 30;
 
     return (
-        <Stack>
+        <Stack
+            screenOptions={{
+                headerTitle: ({ children }) => (
+                    <OrganizationHeaderTitle title={children} />
+                ),
+            }}
+        >
             <Stack.Screen
                 name="index"
                 options={{

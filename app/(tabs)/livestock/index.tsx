@@ -16,12 +16,31 @@ import { useFam } from "@/hooks/useFamOpacity";
 import { useOrganization } from "@/hooks/useOrganization";
 import { LivestockData } from "@/interfaces/interfaces";
 import { fetchLivestockData } from "@/utils/apiFetch";
-import { capitalize, formatDate } from "@/utils/stringUtils";
+import { formatDate, getDaysLeft } from "@/utils/stringUtils";
 import { Picker } from "@react-native-picker/picker";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { Check, Folder, Plus, SearchIcon } from "lucide-react-native";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, SectionList, StyleSheet } from "react-native";
+
+function isLivestockReady(livestock: LivestockData): boolean {
+    if (livestock.harvested) {
+        return true;
+    }
+
+    if (livestock.type === "plant") {
+        const startDate = livestock.data.phase === "nursery"
+            ? livestock.created_at
+            : livestock.data.phase_changed_on;
+        const duration = livestock.data.phase === "nursery"
+            ? livestock.data.nursery_days
+            : livestock.data.harvest_days;
+
+        return Boolean(startDate) && getDaysLeft(startDate, duration) === 0;
+    }
+
+    return getDaysLeft(livestock.created_at, livestock.data.growth_days) === 0;
+}
 
 export default function LivestockScreen() {
     const { selectedOrganizationId } = useOrganization();
@@ -30,7 +49,9 @@ export default function LivestockScreen() {
     const [livestockData, setLivestockData] = useState<LivestockData[]>([]);
     const [query, setQuery] = useState<string>('');
     const [refreshing, setRefreshing] = useState(false);
-    const [selectedType, setSelectedType] = useState<"all" | "plant" | "fish">("all");
+    const [selectedFilter, setSelectedFilter] = useState<
+        "active:all" | "active:plant" | "active:fish" | "harvested:all" | "harvested:plant" | "harvested:fish"
+    >("active:all");
     const router = useRouter();
     const { famOpacity, setFamOpacity } = useFam();
     const { showToast } = useAppToast();
@@ -113,7 +134,19 @@ export default function LivestockScreen() {
         const searchQuery = query.trim().toLowerCase();
 
         return livestockData.filter((livestock) => {
-            if (!searchQuery) return true;
+            const matchesHarvestStatus = selectedFilter.startsWith("active:")
+                ? !livestock.harvested
+                : livestock.harvested;
+            const selectedType = selectedFilter.split(":")[1];
+            const matchesType = selectedType === "all" || livestock.type === selectedType;
+
+            if (!matchesHarvestStatus || !matchesType) {
+                return false;
+            }
+
+            if (!searchQuery) {
+                return true;
+            }
 
             return (
                 livestock.livestock_name.toLowerCase().includes(searchQuery) ||
@@ -122,7 +155,7 @@ export default function LivestockScreen() {
                 livestock.description.toLowerCase().includes(searchQuery)
             );
         });
-    }, [livestockData, query]);
+    }, [livestockData, query, selectedFilter]);
 
     const sections = useMemo(() => {
         const grouped = filteredLivestock.reduce((acc, livestock) => {
@@ -148,11 +181,6 @@ export default function LivestockScreen() {
                 data,
             }));
     }, [filteredLivestock]);
-
-    const filteredSections =
-    selectedType === "all"
-        ? sections
-        : sections.filter(section => section.title === capitalize(selectedType));
 
     const isLivestocksEmpty = livestockData.length === 0;
     const isFilteredEmpty = filteredLivestock.length === 0;
@@ -184,9 +212,9 @@ export default function LivestockScreen() {
                         </Box>
                         <Box className="border border-outline-300 border-white h-8 rounded-md justify-center px-3">
                             <Picker
-                                selectedValue={selectedType}
+                                selectedValue={selectedFilter}
                                 onValueChange={(value) => {
-                                    setSelectedType(value);
+                                    setSelectedFilter(value);
                                 }}
                                 dropdownIconColor="white"
                                 style={{
@@ -196,18 +224,28 @@ export default function LivestockScreen() {
                                 enabled={!isLivestocksEmpty}
                             >
                                 <Picker.Item
-                                    label="All Livestock"
-                                    value="all"
+                                    label="Active: Plants"
+                                    value="active:plant"
                                 />
-
                                 <Picker.Item
-                                    label="Plants"
-                                    value="plant"
+                                    label="Active: Fish"
+                                    value="active:fish"
                                 />
-
                                 <Picker.Item
-                                    label="Fish"
-                                    value="fish"
+                                    label="Active: All"
+                                    value="active:all"
+                                />
+                                <Picker.Item
+                                    label="Harvested: Plants"
+                                    value="harvested:plant"
+                                />
+                                <Picker.Item
+                                    label="Harvested: Fish"
+                                    value="harvested:fish"
+                                />
+                                <Picker.Item
+                                    label="Harvested: All"
+                                    value="harvested:all"
                                 />
                             </Picker>
                         </Box>
@@ -224,7 +262,7 @@ export default function LivestockScreen() {
                             </Center>
                         ) : (
                             <SectionList
-                                sections={filteredSections}
+                                sections={sections}
                                 keyExtractor={(item) => item.id.toString()}
                                 onScrollBeginDrag={() => {
                                     if (famOpacity === 100)
@@ -245,13 +283,13 @@ export default function LivestockScreen() {
                                         style={({ pressed }) => [
                                             styles.item,
 
-                                            item.harvested &&
+                                            isLivestockReady(item) &&
                                                 item.type === "plant" && {
                                                     borderColor: "#22c55e",
                                                     backgroundColor: "#22c55e25",
                                                 },
 
-                                            item.harvested &&
+                                            isLivestockReady(item) &&
                                                 item.type === "fish" && {
                                                     borderColor: "#3b82f6",
                                                     backgroundColor: "#3b82f625",
@@ -304,6 +342,18 @@ export default function LivestockScreen() {
                                                 <Text className="mt-1">
                                                     {item.description}
                                                 </Text>
+                                                {!item.harvested && isLivestockReady(item) && (
+                                                    <Text
+                                                        className="mt-1 font-semibold"
+                                                        style={{
+                                                            color: item.type === "plant" ? "#22c55e" : "#3b82f6",
+                                                        }}
+                                                    >
+                                                        {item.type === "plant" && item.data.phase === "nursery"
+                                                            ? "Ready for Transfer!"
+                                                            : "Ready for Harvest!"}
+                                                    </Text>
+                                                )}
                                             </Box>
                                         </HStack>
                                         

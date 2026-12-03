@@ -1,5 +1,6 @@
 import FloatingMenuButton from "@/components/FloatingMenuButton";
 import ModalMenu from "@/components/ModalMenu";
+import OrganizationHeaderTitle from "@/components/OrganizationHeaderTitle";
 import { useFam } from "@/hooks/useFamOpacity";
 import { useNotificationListener } from "@/hooks/useNotificationListener";
 import { OrganizationProvider } from "@/hooks/useOrganization";
@@ -36,7 +37,13 @@ export default function TabLayout() {
     <>
       <OrganizationProvider>
         <NotificationListener />
-        <Stack>
+        <Stack
+          screenOptions={{
+            headerTitle: ({ children }) => (
+              <OrganizationHeaderTitle title={children} />
+            ),
+          }}
+        >
           <Stack.Screen
             name="dashboard"
             options={{

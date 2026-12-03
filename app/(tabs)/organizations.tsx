@@ -69,6 +69,7 @@ export default function OrganizationsScreen() {
     const {
         selectedOrganizationId,
         setSelectedOrganizationId,
+        setSelectedOrganizationName,
         selectedOrganizationUserRole,
         setSelectedOrganizationUserRole
     } = useOrganization();
@@ -117,6 +118,10 @@ export default function OrganizationsScreen() {
                     orgDesc,
                     toEditOrg.id
                 );
+
+                if (selectedOrganizationId === toEditOrg.id) {
+                    setSelectedOrganizationName(orgName);
+                }
 
                 showToast({
                     action: "success",
@@ -170,6 +175,7 @@ export default function OrganizationsScreen() {
             setToDeleteOrg(undefined);
 
             setSelectedOrganizationId(null);
+            setSelectedOrganizationName(null);
             setSelectedOrganizationUserRole(null);
 
             showToast({
@@ -186,6 +192,7 @@ export default function OrganizationsScreen() {
             setToDeleteOrg(undefined);
 
             setSelectedOrganizationId(null);
+            setSelectedOrganizationName(null);
             setSelectedOrganizationUserRole(null);
 
             showToast({
@@ -362,6 +369,7 @@ export default function OrganizationsScreen() {
                                             setSelectedOrganizationId(
                                                 item.id
                                             );
+                                            setSelectedOrganizationName(item.name);
 
                                             const currentUserMember =
                                                 item.members.find(

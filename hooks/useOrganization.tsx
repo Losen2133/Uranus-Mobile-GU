@@ -3,6 +3,8 @@ import { createContext, ReactNode, useContext, useState } from 'react';
 type OrganizationContextType = {
     selectedOrganizationId: number | null;
     setSelectedOrganizationId: (id: number | null) => void;
+    selectedOrganizationName: string | null;
+    setSelectedOrganizationName: (name: string | null) => void;
     selectedOrganizationUserRole: string | null;
     setSelectedOrganizationUserRole: (role: string | null) => void;
 }
@@ -15,6 +17,7 @@ export function OrganizationProvider({
     children: ReactNode;
 }) {
     const [selectedOrganizationId, setSelectedOrganizationId] = useState<number | null>(null);
+    const [selectedOrganizationName, setSelectedOrganizationName] = useState<string | null>(null);
 
     const [selectedOrganizationUserRole, setSelectedOrganizationUserRole] = useState<string | null>(null);
 
@@ -23,6 +26,8 @@ export function OrganizationProvider({
             value={{
                 selectedOrganizationId,
                 setSelectedOrganizationId,
+                selectedOrganizationName,
+                setSelectedOrganizationName,
                 selectedOrganizationUserRole,
                 setSelectedOrganizationUserRole
             }}
