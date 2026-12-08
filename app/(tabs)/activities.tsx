@@ -31,7 +31,7 @@ const activityCategories: { value: ActivityFilter; label: string }[] = [
     { value: "organization", label: "Organization" },
     { value: "member", label: "Members" },
     { value: "sensor", label: "Sensors" },
-    { value: "camera", label: "Cameras" },
+    // { value: "camera", label: "Cameras" },
     { value: "reminder", label: "Reminders" },
     { value: "livestock", label: "Livestock" },
 ];
