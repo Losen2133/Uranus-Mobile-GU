@@ -22,8 +22,8 @@ import { useOrganization } from "@/hooks/useOrganization";
 import { useUserInfo } from "@/hooks/useUserInfo";
 import { OrganizationMember, Role } from "@/interfaces/interfaces";
 import { addMember, fetchMemberData, transferOrgOwnership, updateMemberRole, updateMemberStatus } from "@/utils/apiFetch";
-import { useFocusEffect, useNavigation } from "expo-router";
-import { Crown, EllipsisVertical, Power, RefreshCcw, UserRoundPlus } from "lucide-react-native";
+import { useFocusEffect, useNavigation, useRouter } from "expo-router";
+import { Crown, EllipsisVertical, ListClock, Power, RefreshCcw, UserRoundPlus } from "lucide-react-native";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, SectionList, StyleSheet } from "react-native";
 
@@ -47,17 +47,26 @@ export default function MembersScreen() {
     const user = members.find(member => member.id === fetchedUserInfo?.id)
     const [transferringOwnership, setTransferringOwnership] = useState(false);
     const [isTransferringOwnership, setIsTransferringOwnership] = useState(false);
+    const router = useRouter();
 
     useLayoutEffect(() => {
         navigation.setOptions({
             headerRight: () =>
                 selectedOrganizationId ? (
-                    <Button
-                        className="h-8 w-8 rounded-full p-0"
-                        onPress={() => setIsAddMember(true)}
-                    >
-                        <ButtonIcon as={UserRoundPlus} className="h-5 w-5" />
-                    </Button>
+                    <>
+                        <Button
+                            className="h-8 w-8 rounded-full p-0 mr-2"
+                            onPress={() => router.push('/(tabs)/activities')}
+                        >
+                            <ButtonIcon as={ListClock} className="h-5 w-5" />
+                        </Button>
+                        <Button
+                            className="h-8 w-8 rounded-full p-0"
+                            onPress={() => setIsAddMember(true)}
+                        >
+                            <ButtonIcon as={UserRoundPlus} className="h-5 w-5" />
+                        </Button>
+                    </>
                 ) : null,
         });
     })

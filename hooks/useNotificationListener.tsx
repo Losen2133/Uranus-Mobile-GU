@@ -2,8 +2,10 @@ import { useOrganization } from "@/hooks/useOrganization";
 import { useUserInfo } from "@/hooks/useUserInfo";
 import { UserOrgRoleResponse } from "@/interfaces/interfaces";
 import { getMyOrgRole } from "@/utils/apiFetch";
+import { NOTIFICATION_RECEIVED_EVENT } from "@/utils/notificationEvents";
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
+import { DeviceEventEmitter } from "react-native";
 
 export function useNotificationListener() {
     const { fetchedUserInfo } = useUserInfo();
@@ -20,6 +22,8 @@ export function useNotificationListener() {
         const subscription =
             Notifications.addNotificationReceivedListener(
                 async (notification) => {
+                    DeviceEventEmitter.emit(NOTIFICATION_RECEIVED_EVENT);
+
                     const data =
                         notification.request.content.data;
 

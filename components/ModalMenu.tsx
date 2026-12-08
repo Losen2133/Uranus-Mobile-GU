@@ -10,7 +10,7 @@ import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useRouter, useSegments } from "expo-router";
-import { Building2, LayoutDashboard, Leaf, LogOut, Radar, Settings, User, UsersRound } from "lucide-react-native";
+import { Bell, Building2, LayoutDashboard, Leaf, LogOut, Radar, Settings, User, UsersRound } from "lucide-react-native";
 import { useState } from "react";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { AlertDialog, AlertDialogBackdrop, AlertDialogBody, AlertDialogContent, AlertDialogFooter, AlertDialogHeader } from "./ui/alert-dialog";
@@ -192,6 +192,16 @@ export default function ModalMenu({
                   label="Settings"
                   onPress={() => handleNavigation("/(tabs)/settings")}
                   icon={<Settings color="white" size={40} />}
+                />
+              )}
+
+              {currentPage === 'notifications' ? (
+                null
+              ) : (
+                <MenuItem
+                  label="Notifications"
+                  onPress={() => handleNavigation("/(tabs)/notifications")}
+                  icon={<Bell color="white" size={40} />}
                 />
               )}
 

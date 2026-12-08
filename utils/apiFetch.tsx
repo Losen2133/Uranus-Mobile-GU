@@ -1,4 +1,5 @@
-import { LivestockData, LivestockLogData, LivestockProfileData, OrganizationDashboardData, OrganizationData, OrganizationMember, Role, SelectedOrgDashboardData, SensorData, SensorDeviceCommandData, SensorDeviceCommandName, SensorMaintenanceReminderData, UserData, UserOrgRoleResponse, UserSettings } from "@/interfaces/interfaces";
+import { LivestockData, LivestockLogData, LivestockProfileData, OrganizationActivityCategory, OrganizationDashboardData, OrganizationData, OrganizationMember, PaginatedOrganizationActivityLogs, Role, SelectedOrgDashboardData, SensorData, SensorDeviceCommandData, SensorDeviceCommandName, SensorMaintenanceReminderData, UserData, UserOrgRoleResponse, UserSettings } from "@/interfaces/interfaces";
+import type { PaginatedMobileNotifications } from "@/interfaces/interfaces";
 import { File } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import * as SecureStore from "expo-secure-store";
@@ -2536,4 +2537,145 @@ export async function deleteSensor(
     }
 
     return data;
+}
+
+export async function getOrganizationActivityLogs(
+    organizationId: number,
+    page: number = 1,
+    category?: OrganizationActivityCategory
+): Promise<PaginatedOrganizationActivityLogs> {
+    const token = await SecureStore.getItemAsync("userToken");
+
+    if (!token) {
+        throw new Error("No authorization token found. Please log in.");
+    }
+
+    const query = new URLSearchParams({ page: String(page) });
+
+    if (category) {
+        query.set("category", category);
+    }
+
+    const response = await fetch(
+        `${URANUS_URL}/api/organizations/${organizationId}/activity?${query.toString()}`,
+        {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    if (response.status === 401) {
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message ?? "Failed to load organization activity.");
+    }
+
+    return data;
+}
+
+export async function getNotifications(
+    page: number = 1
+): Promise<PaginatedMobileNotifications> {
+    const token = await SecureStore.getItemAsync("userToken");
+
+    if (!token) {
+        throw new Error("No authorization token found. Please log in.");
+    }
+
+    const response = await fetch(
+        `${URANUS_URL}/api/notifications?page=${page}`,
+        {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    if (response.status === 401) {
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message ?? "Failed to load notifications.");
+    }
+
+    return data;
+}
+
+export async function markNotificationRead(notificationId: string): Promise<void> {
+    const token = await SecureStore.getItemAsync("userToken");
+
+    if (!token) {
+        throw new Error("No authorization token found. Please log in.");
+    }
+
+    const response = await fetch(
+        `${URANUS_URL}/api/notifications/${notificationId}/read`,
+        {
+            method: "POST",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    if (response.status === 401) {
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message ?? "Failed to mark notification as read.");
+    }
+}
+
+export async function respondToOrganizationInvitation(
+    organizationId: number,
+    invitationId: number,
+    decision: "accept" | "decline"
+): Promise<"accepted" | "declined"> {
+    const token = await SecureStore.getItemAsync("userToken");
+
+    if (!token) {
+        throw new Error("No authorization token found. Please log in.");
+    }
+
+    const response = await fetch(
+        `${URANUS_URL}/api/organizations/${organizationId}/invitations/${invitationId}/${decision}`,
+        {
+            method: "POST",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    if (response.status === 401) {
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message ?? "Could not respond to invitation.");
+    }
+
+    if (data.status !== "accepted" && data.status !== "declined") {
+        throw new Error("The server returned an invalid invitation status.");
+    }
+
+    return data.status;
 }

@@ -6,7 +6,7 @@ import { useNotificationListener } from "@/hooks/useNotificationListener";
 import { OrganizationProvider } from "@/hooks/useOrganization";
 
 import { Stack, useSegments } from "expo-router";
-import { Building2, LayoutDashboard, Leaf, Radar, Settings, User, UsersRound } from "lucide-react-native";
+import { Bell, Building2, LayoutDashboard, Leaf, ListClock, Radar, Settings, User, UsersRound } from "lucide-react-native";
 import { useState } from "react";
 
 export default function TabLayout() {
@@ -118,6 +118,26 @@ export default function TabLayout() {
               headerShown: true,
               headerLeft: () => (
                 <Settings color={'white'} size={titleIconSize} className="mx-5" />
+              )
+            }}
+          />
+          <Stack.Screen
+            name="activities"
+            options={{
+              title: " Action Log",
+              headerShown: true,
+              headerLeft: () => (
+                <ListClock color={'white'} size={titleIconSize} className="mx-5" />
+              )
+            }}
+          />
+          <Stack.Screen
+            name="notifications"
+            options={{
+              title: " Notifications",
+              headerShown: true,
+              headerLeft: () => (
+                <Bell color={'white'} size={titleIconSize} className="mx-5" />
               )
             }}
           />

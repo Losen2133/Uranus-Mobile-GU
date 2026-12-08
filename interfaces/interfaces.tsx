@@ -297,6 +297,39 @@ export type LivestockLogData =
   | LogLivestockLogData
   | ConcernLivestockLogData
 
+export type OrganizationActivityCategory =
+  | 'organization'
+  | 'member'
+  | 'sensor'
+  | 'camera'
+  | 'reminder'
+  | 'livestock';
+
+export interface OrganizationActivityLog {
+  id: number;
+  action: string;
+  category: OrganizationActivityCategory;
+  description: string;
+  actor_name: string | null;
+  created_at: string | null;
+}
+
+export interface PaginatedOrganizationActivityLogs {
+  current_page: number;
+  data: OrganizationActivityLog[];
+  first_page_url: string;
+  from: number | null;
+  last_page: number;
+  last_page_url: string;
+  links: { url: string | null; label: string; active: boolean }[];
+  next_page_url: string | null;
+  path: string;
+  per_page: number;
+  prev_page_url: string | null;
+  to: number | null;
+  total: number;
+}
+
 export interface SensorData {
   id: number;
   organization_id: number;
@@ -344,4 +377,38 @@ export interface SensorMaintenanceReminderData {
   added_by_email: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface OrganizationActivityData {
+  id: number;
+  organization_id: number;
+  user_id: number;
+  actor_name: string;
+  action: string;
+  description: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MobileNotification {
+  id: string;
+  data: {
+    type: string;
+    action: string;
+    title?: string;
+    message?: string;
+    invitation_id?: number;
+    organization_id?: number;
+    invitation_status?: 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+    [key: string]: unknown;
+  };
+  read_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PaginatedMobileNotifications {
+  data: MobileNotification[];
+  current_page: number;
+  last_page: number;
 }
