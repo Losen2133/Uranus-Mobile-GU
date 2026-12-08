@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useAuth } from "@/hooks/useAuth";
+import { loginUser, URANUS_URL } from "@/utils/apiFetch";
 import { Link } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform } from "react-native";
@@ -21,7 +22,6 @@ export default function LoginScreen() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
-    const URANUS_URL = 'https://uranus.luscsusjr.dpdns.org'
     
     const { signIn } = useAuth();
 
@@ -47,29 +47,19 @@ export default function LoginScreen() {
         setLoading(true);
 
         try {
-            const response = await fetch(URANUS_URL + '/api/login', {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ email: email.trim(), password }),
-            });
+            const { response, data } = await loginUser(email.trim(), password);
 
-        const data = await response.json();
-
-        if (response.ok) {
-            // Success: Update global state. The index.tsx redirect will handle navigation!
-            await signIn(data.token);
-        } else {
-            // Alert.alert("Login Failed", data.message || "Invalid credentials.");
-            showToast({
-                action: "warning",
-                title: "Login Failed",
-                description: data.message
-            })
-            
-        }
+            if (response.ok) {
+                // Success: Update global state. The index.tsx redirect will handle navigation!
+                await signIn(data.token);
+            } else {
+                // Alert.alert("Login Failed", data.message || "Invalid credentials.");
+                showToast({
+                    action: "warning",
+                    title: "Login Failed",
+                    description: data.message
+                })
+            }
         } catch (error) {
             showToast({
                 action: "warning",

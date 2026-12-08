@@ -5,7 +5,23 @@ import * as ImagePicker from "expo-image-picker";
 import * as SecureStore from "expo-secure-store";
 import { Dispatch, SetStateAction } from "react";
 import { TempUnit } from "./stringUtils";
-const URANUS_URL = "https://uranus.luscsusjr.dpdns.org";
+export const URANUS_URL = "https://uranus.luscsusjr.dpdns.org";
+
+export async function loginUser(email: string, password: string) {
+    const response = await fetch(`${URANUS_URL}/api/login`, {
+        method: "POST",
+        headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+    });
+
+    return {
+        response,
+        data: await response.json(),
+    };
+}
 
 export async function changePassword({
     currentPassword,
