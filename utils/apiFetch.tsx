@@ -530,7 +530,7 @@ export async function updateMemberStatus(
     return data;
 }
 
-export async function addMember(
+export async function inviteMember(
     email: string,
     role: string,
     organizationId: number
@@ -542,7 +542,7 @@ export async function addMember(
     }
 
     const response = await fetch(
-        URANUS_URL + `/api/organizations/${organizationId}/users`,
+        URANUS_URL + `/api/organizations/${organizationId}/invitations`,
         {
             method: 'POST',
             headers: {
@@ -565,7 +565,7 @@ export async function addMember(
 
     if (!response.ok) {
         throw new Error(
-            data.message ?? 'Failed to add member.'
+            data.message ?? 'Failed to send invitation.'
         );
     }
 
@@ -1767,7 +1767,8 @@ export async function deleteLivestock(
 
 export async function registerPushToken(
     pushToken: string,
-    platform: string
+    platform: string,
+    deviceId: string
 ) {
     const token = await SecureStore.getItemAsync("userToken");
 
@@ -1789,6 +1790,7 @@ export async function registerPushToken(
             body: JSON.stringify({
                 push_token: pushToken,
                 platform,
+                device_id: deviceId,
             }),
         }
     );
@@ -1928,11 +1930,28 @@ export async function fetchSensorDeviceCommand(
     return data.data;
 }
 
-export async function logoutUser(pushToken: string | null) {
+export async function logoutUser(
+    pushToken: string | null,
+    deviceId: string | null
+) {
     const token = await SecureStore.getItemAsync('userToken');
 
     if (!token) {
         throw new Error('No authenticated session found.');
+    }
+
+    let storedPushToken = pushToken;
+
+    if (!storedPushToken) {
+        try {
+            storedPushToken =
+                await SecureStore.getItemAsync('pushToken');
+        } catch (error) {
+            console.error(
+                'Unable to load the cached push token for logout:',
+                error
+            );
+        }
     }
 
     const response = await fetch(
@@ -1945,7 +1964,8 @@ export async function logoutUser(pushToken: string | null) {
                 Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({
-                push_token: pushToken,
+                push_token: storedPushToken,
+                device_id: deviceId,
             }),
         }
     );

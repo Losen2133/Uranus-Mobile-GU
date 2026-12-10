@@ -21,7 +21,7 @@ import { useFam } from "@/hooks/useFamOpacity";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useUserInfo } from "@/hooks/useUserInfo";
 import { OrganizationMember, Role } from "@/interfaces/interfaces";
-import { addMember, fetchMemberData, transferOrgOwnership, updateMemberRole, updateMemberStatus } from "@/utils/apiFetch";
+import { fetchMemberData, inviteMember, transferOrgOwnership, updateMemberRole, updateMemberStatus } from "@/utils/apiFetch";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { Crown, EllipsisVertical, ListClock, Power, RefreshCcw, UserRoundPlus } from "lucide-react-native";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
@@ -100,7 +100,7 @@ export default function MembersScreen() {
         }
     };
 
-    const handleAddMember = async (
+    const handleInviteMember = async (
         email: string,
         role: string
     ) => {
@@ -109,7 +109,7 @@ export default function MembersScreen() {
         }
 
         try {
-            await addMember(
+            await inviteMember(
                 email,
                 role,
                 selectedOrganizationId
@@ -119,19 +119,17 @@ export default function MembersScreen() {
 
             showToast({
                 action: "success",
-                title: "Member Added",
-                description: "Member added successfully",
+                title: "Invitation Sent",
+                description: "The user must accept the invitation to join.",
             });
-
-            await handleFetchMembers();
 
         } catch (error) {
             showToast({
                 action: "error",
-                title: "Failed to Add Member",
+                title: "Failed to Send Invitation",
                 description: error instanceof Error
                     ? error.message
-                    : "Failed to add member, please try again later.",
+                    : "Failed to send the invitation, please try again later.",
             });
 
             throw error;
@@ -590,7 +588,7 @@ export default function MembersScreen() {
                     onClose={() => setIsAddMember(false)}
                     roleList={roles}
                     user={user}
-                    onMemberAdded={handleAddMember}
+                    onInvitationSent={handleInviteMember}
                 />
                 <MemberDetailModal
                     isOpen={isViewingMember}

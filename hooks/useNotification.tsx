@@ -1,5 +1,7 @@
 
 import { registerPushToken } from "@/utils/apiFetch";
+import * as SecureStore from "expo-secure-store";
+import { getInstallationId } from "@/utils/deviceIdentity";
 import { registerForPushNotifications } from "@/utils/notifications";
 import { useEffect, useState } from "react";
 
@@ -26,10 +28,15 @@ export function useNotifications(
                 }
 
                 setPushToken(expoPushToken);
-
                 await registerPushToken(
                     expoPushToken,
-                    "android"
+                    "android",
+                    await getInstallationId()
+                );
+
+                await SecureStore.setItemAsync(
+                    "pushToken",
+                    expoPushToken
                 );
 
             } catch (error) {

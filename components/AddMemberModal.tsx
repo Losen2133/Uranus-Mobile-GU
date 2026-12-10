@@ -21,7 +21,7 @@ type AddMemberModalProps = {
     onClose: () => void;
     roleList: Role[];
     user: OrganizationMember | undefined;
-    onMemberAdded: (
+    onInvitationSent: (
         email: string,
         role: string
     ) => void | Promise<void>;
@@ -32,7 +32,7 @@ export default function AddMemberModal({
     onClose,
     roleList,
     user,
-    onMemberAdded
+    onInvitationSent
 }: AddMemberModalProps) {
     const availableRoles = roleList.filter(
         (role) => !user || role.id > user?.role_id
@@ -41,11 +41,11 @@ export default function AddMemberModal({
     const [email, setEmail] = useState('');
     const [hasSubmitted, setHasSubmitted] = useState(false);
     const [submitError, setSubmitError] = useState<string>();
-    const [addingMember, setAddingMember] = useState(false);
+    const [sendingInvitation, setSendingInvitation] = useState(false);
     const [selectedRole, setSelectedRole] = useState<number | undefined>(
         roleList[0]?.id
     );
-    const [confirmAddMemberVisible, setConfirmAddMemberVisibile] = useState(false);
+    const [confirmInvitationVisible, setConfirmInvitationVisible] = useState(false);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -77,7 +77,7 @@ export default function AddMemberModal({
             return;
         }
 
-        setConfirmAddMemberVisibile(true);
+        setConfirmInvitationVisible(true);
     };
 
     return (
@@ -89,7 +89,7 @@ export default function AddMemberModal({
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalHeader>
-                        <Heading size="lg">Add Member</Heading>
+                        <Heading size="lg">Invite Member</Heading>
                         <ModalCloseButton>
                             <Icon as={CloseIcon} />
                         </ModalCloseButton>
@@ -157,63 +157,63 @@ export default function AddMemberModal({
                         </Button>
                         <Button
                             onPress={handleAdd}
-                            isDisabled={addingMember}
+                            isDisabled={sendingInvitation}
                         >
-                            <ButtonText>Add</ButtonText>
+                            <ButtonText>Send Invite</ButtonText>
                         </Button>
                     </ModalFooter>
                 </ModalContent>
             </Modal>
             <AlertDialog
-                isOpen={confirmAddMemberVisible}
-                onClose={() => setConfirmAddMemberVisibile(false)}
+                isOpen={confirmInvitationVisible}
+                onClose={() => setConfirmInvitationVisible(false)}
             >
                 <AlertDialogBackdrop />
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <Heading className="text-foreground font-semibold text-lg">
-                            Adding a member
+                            Sending an invitation
                         </Heading>
                     </AlertDialogHeader>
                     <AlertDialogBody className="mt-3 mb-4">
                         <Text className="text-sm text-muted-foreground">
-                            Confirming this will add {email} as a member.
+                            {email} will be invited to join this organization and must accept before becoming a member.
                         </Text>
                     </AlertDialogBody>
                     <AlertDialogFooter>
-                        <Button variant="outline" onPress={() => setConfirmAddMemberVisibile(false)}>
+                        <Button variant="outline" onPress={() => setConfirmInvitationVisible(false)}>
                             <ButtonText>Cancel</ButtonText>
                         </Button>
                         <Button
                             onPress={async () => {
-                                setAddingMember(true);
+                                setSendingInvitation(true);
                                 const role = availableRoles.find(
                                     role => role.id === selectedRole
                                 );
 
                                 if (!role || !selectedOrganizationId) {
-                                    setAddingMember(false);
+                                    setSendingInvitation(false);
                                     setHasSubmitted(true);
                                     return;
                                 }
 
                                 try {
-                                    await onMemberAdded(email.trim(), role.name);
-                                    setConfirmAddMemberVisibile(false);
+                                    await onInvitationSent(email.trim(), role.name);
+                                    setConfirmInvitationVisible(false);
                                 } catch (error) {
-                                    setConfirmAddMemberVisibile(false);
+                                    setConfirmInvitationVisible(false);
                                     setSubmitError(
                                         error instanceof Error
                                             ? error.message
-                                            : "Could not add this member. Please try again."
+                                            : "Could not send this invitation. Please try again."
                                     );
                                 } finally {
-                                    setAddingMember(false);
+                                    setSendingInvitation(false);
                                 }
                             }}
-                            isDisabled={addingMember}
+                            isDisabled={sendingInvitation}
                         >
-                            <ButtonText>Confirm</ButtonText>
+                            <ButtonText>Send Invite</ButtonText>
                         </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>

@@ -1,5 +1,6 @@
 
 import { getMe, logoutUser } from '@/utils/apiFetch';
+import { getInstallationId } from '@/utils/deviceIdentity';
 import { useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import React, {
@@ -101,14 +102,21 @@ export function AuthProvider({
                 },
 
                 signOut: async () => {
+                    let deviceId: string | null = null;
+
                     try {
-                        // Send the push token before clearing authentication.
-                        await logoutUser(pushToken);
+                        deviceId = await getInstallationId();
                     } catch (error) {
                         console.error(
-                            'Server logout failed:',
+                            'Unable to load the installation ID for logout:',
                             error
                         );
+                    }
+
+                    try {
+                        await logoutUser(pushToken, deviceId);
+                    } catch (error) {
+                        console.error('Server logout failed:', error);
                     } finally {
                         await SecureStore.deleteItemAsync('userToken');
 
