@@ -7,7 +7,7 @@ export type OrganizationRole =
     | null;
 
 export function canManageMembers(role: OrganizationRole): boolean {
-    return role === "owner" || role === "admin" || role === "observer";
+    return role === "owner" || role === "admin";
 }
 
 export function canManageResources(role: OrganizationRole): boolean {
