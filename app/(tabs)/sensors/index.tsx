@@ -419,7 +419,7 @@ export default function SensorsScreen() {
                                             <MenuItem
                                                 key="device-commands"
                                                 textValue="Device Commands"
-                                                disabled={!item.device_id}
+                                                disabled={!item.device_id || !canManageSensors}
                                                 onPress={() => setDeviceCommandsSensor(item)}
                                             >
                                                 <Icon as={Settings} size="sm" className="mr-2" />
