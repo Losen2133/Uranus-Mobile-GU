@@ -3,6 +3,8 @@ import useAppToast from "@/components/AppToast";
 import { LivestockProfileData } from "@/interfaces/interfaces";
 import { deleteLivestockProfile } from "@/utils/apiFetch";
 import { formatDate } from "@/utils/stringUtils";
+import { canManageResources } from "@/utils/rolePermissions";
+import { useOrganization } from "@/hooks/useOrganization";
 import { useState } from "react";
 import { ScrollView } from "react-native";
 
@@ -51,6 +53,8 @@ export default function LivestockProfileDetailModal({
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
     const [loading, setLoading] = useState(false);
     const { showToast } = useAppToast();
+    const { selectedOrganizationUserRole } = useOrganization();
+    const canManageProfiles = canManageResources(selectedOrganizationUserRole);
 
     const handleDeleteProfile = async () => {
         if (!profileData?.id || !organizationId) {
@@ -185,34 +189,30 @@ export default function LivestockProfileDetailModal({
                     </ModalBody>
 
                     <ModalFooter className="gap-2">
-                        {/* <Button
-                            variant="outline"
-                            onPress={handleClose}
-                            isDisabled={loading}
-                        >
-                            <ButtonText>Close</ButtonText>
-                        </Button> */}
+                        {canManageProfiles && (
+                            <>
+                                <Button
+                                    variant="outline"
+                                    onPress={() => {
+                                        if (profileData) {
+                                            onEdit(profileData);
+                                        }
+                                    }}
+                                    isDisabled={!profileData || loading}
+                                >
+                                    <ButtonText>Edit</ButtonText>
+                                </Button>
 
-                        <Button
-                            variant="outline"
-                            onPress={() => {
-                                if (profileData) {
-                                    onEdit(profileData);
-                                }
-                            }}
-                            isDisabled={!profileData || loading}
-                        >
-                            <ButtonText>Edit</ButtonText>
-                        </Button>
-
-                        <Button
-                            onPress={() => setIsConfirmingDelete(true)}
-                            isDisabled={!profileData || loading}
-                        >
-                            <ButtonText className="text-red-500">
-                                Delete
-                            </ButtonText>
-                        </Button>
+                                <Button
+                                    onPress={() => setIsConfirmingDelete(true)}
+                                    isDisabled={!profileData || loading}
+                                >
+                                    <ButtonText className="text-red-500">
+                                        Delete
+                                    </ButtonText>
+                                </Button>
+                            </>
+                        )}
                     </ModalFooter>
                 </ModalContent>
             </Modal>

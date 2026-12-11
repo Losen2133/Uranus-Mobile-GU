@@ -17,6 +17,7 @@ import { useOrganization } from "@/hooks/useOrganization";
 import { LivestockData } from "@/interfaces/interfaces";
 import { fetchLivestockData } from "@/utils/apiFetch";
 import { formatDate, getDaysLeft } from "@/utils/stringUtils";
+import { canManageResources } from "@/utils/rolePermissions";
 import { Picker } from "@react-native-picker/picker";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { Check, Folder, Plus, SearchIcon } from "lucide-react-native";
@@ -43,7 +44,8 @@ function isLivestockReady(livestock: LivestockData): boolean {
 }
 
 export default function LivestockScreen() {
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageLivestock = canManageResources(selectedOrganizationUserRole);
     const navigation = useNavigation();
     const [loading, setLoading] = useState(true);
     const [livestockData, setLivestockData] = useState<LivestockData[]>([]);
@@ -61,18 +63,22 @@ export default function LivestockScreen() {
             headerRight: () =>
                 selectedOrganizationId ? (
                     <>
-                        <Button
-                            className="h-8 w-8 rounded-full p-0 mr-2"
-                            onPress={() => router.push('/livestock/profiles')}
-                        >
-                            <ButtonIcon as={Folder} className="h-5 w-5" />
-                        </Button>
-                        <Button
-                            className="h-8 w-8 rounded-full p-0"
-                            onPress={() => router.push('/livestock/form')}
-                        >
-                            <ButtonIcon as={Plus} className="h-5 w-5" />
-                        </Button>
+                        {canManageLivestock && (
+                            <>
+                                <Button
+                                    className="h-8 w-8 rounded-full p-0 mr-2"
+                                    onPress={() => router.push('/livestock/profiles')}
+                                >
+                                    <ButtonIcon as={Folder} className="h-5 w-5" />
+                                </Button>
+                                <Button
+                                    className="h-8 w-8 rounded-full p-0"
+                                    onPress={() => router.push('/livestock/form')}
+                                >
+                                    <ButtonIcon as={Plus} className="h-5 w-5" />
+                                </Button>
+                            </>
+                        )}
                     </>
                     
                 ) : null,

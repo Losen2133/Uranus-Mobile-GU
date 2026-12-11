@@ -15,6 +15,7 @@ import { convertTemperature, TempUnit } from "@/utils/stringUtils";
 import { validateRequiredText, validateWholeNumber } from "@/utils/validation";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
+import { canManageResources } from "@/utils/rolePermissions";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 
@@ -42,7 +43,8 @@ export default function LivestockProfileFormPage() {
     const [isProfileAction, setIsProfileAction] = useState(false);
     const [isEditingProfile, setIsEditingProfile] = useState(false);
     const { fetchedUserSettings } = useUserSettings();
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageLivestock = canManageResources(selectedOrganizationUserRole);
     const router = useRouter();
     const { showToast } = useAppToast();
     const isEditMode = !!toEditProfileId;
@@ -231,6 +233,12 @@ export default function LivestockProfileFormPage() {
             setTempUnit(fetchedUserSettings.temp_unit as TempUnit);
         }
     }, [fetchedUserSettings]);
+
+    useEffect(() => {
+        if (!canManageLivestock) {
+            router.replace('/(tabs)/livestock');
+        }
+    }, [canManageLivestock, router]);
 
     useEffect(() => {
         if (!toEditProfile) {

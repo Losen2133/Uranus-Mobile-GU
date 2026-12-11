@@ -15,6 +15,7 @@ import { useFam } from "@/hooks/useFamOpacity";
 import { useOrganization } from "@/hooks/useOrganization";
 import { SensorMaintenanceReminderData } from "@/interfaces/interfaces";
 import { fetchSensorMaintenanceReminderData } from "@/utils/apiFetch";
+import { canManageResources } from "@/utils/rolePermissions";
 import { formatDate, formatDateTime } from "@/utils/stringUtils";
 import { Picker } from "@react-native-picker/picker";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -23,6 +24,7 @@ import { Pressable, RefreshControl, SectionList, StyleSheet } from "react-native
 
 export default function SensorMaintenanceRemindersScreen() {
     const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageReminders = canManageResources(selectedOrganizationUserRole);
     const { sensorId } = useLocalSearchParams<{ sensorId: string }>();
     const sensorIdNumber = Number(sensorId);
     const [sensorMaintenanceRemindersData, setSensorMaintenanceRemindersData] = useState<SensorMaintenanceReminderData[]>([]);
@@ -276,24 +278,26 @@ export default function SensorMaintenanceRemindersScreen() {
                     />
                 )}
             </VStack>
-            <Fab
-                size="md"
-                placement="bottom right"
-                isHovered={false}
-                isDisabled={false}
-                className="mb-15"
-                onPress={() =>
-                    router.push({
-                        pathname: "/sensors/maintenanceReminderForm",
-                        params: {
-                            sensorId
-                        },
-                    })
-                }
-            >
-                <FabIcon as={AddIcon} />
-                <FabLabel>Create Reminder</FabLabel>
-            </Fab>
+            {canManageReminders && (
+                <Fab
+                    size="md"
+                    placement="bottom right"
+                    isHovered={false}
+                    isDisabled={false}
+                    className="mb-15"
+                    onPress={() =>
+                        router.push({
+                            pathname: "/sensors/maintenanceReminderForm",
+                            params: {
+                                sensorId
+                            },
+                        })
+                    }
+                >
+                    <FabIcon as={AddIcon} />
+                    <FabLabel>Create Reminder</FabLabel>
+                </Fab>
+            )}
             <MaintenanceReminderDetailModal
                 isOpen={reminderDetail}
                 onClose={() => setReminderDetail(false)}

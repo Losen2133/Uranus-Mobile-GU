@@ -12,6 +12,7 @@ import { useOrganization } from "@/hooks/useOrganization";
 import { useRouter, useSegments } from "expo-router";
 import { Bell, Building2, LayoutDashboard, Leaf, LogOut, Radar, Settings, User, UsersRound } from "lucide-react-native";
 import { useState } from "react";
+import { canManageMembers, canManageResources, canRecordLivestockLogs } from "@/utils/rolePermissions";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { AlertDialog, AlertDialogBackdrop, AlertDialogBody, AlertDialogContent, AlertDialogFooter, AlertDialogHeader } from "./ui/alert-dialog";
 import { Button, ButtonText } from "./ui/button";
@@ -93,22 +94,13 @@ export default function ModalMenu({
   const hasRole = (...allowedRoles: string[]) =>
     allowedRoles.includes(selectedOrganizationUserRole ?? "");
 
-  const canAccessLivestock = hasRole(
-    "owner",
-    "admin",
-    "observer"
-  );
-
-  const canAccessMembers = hasRole(
-    "owner",
-    "admin"
-  );
-
-  const canAccessSensors = hasRole(
-    "owner",
-    "admin",
-    "maintenance"
-  );
+  const canAccessLivestock =
+    canManageResources(selectedOrganizationUserRole) ||
+    canRecordLivestockLogs(selectedOrganizationUserRole);
+  const canAccessMembers = canManageMembers(selectedOrganizationUserRole);
+  const canAccessSensors =
+    canManageResources(selectedOrganizationUserRole) ||
+    selectedOrganizationUserRole === "observer";
 
   return (
     <>

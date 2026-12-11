@@ -28,6 +28,7 @@ import {
 } from "@/utils/apiFetch";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
+import { canManageResources } from "@/utils/rolePermissions";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 export default function MaintenanceReminderFormPage() {
@@ -52,7 +53,8 @@ export default function MaintenanceReminderFormPage() {
 
     const isEditMode = !!toEditReminderId;
 
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageReminders = canManageResources(selectedOrganizationUserRole);
     const router = useRouter();
     const { showToast } = useAppToast();
 
@@ -141,6 +143,12 @@ export default function MaintenanceReminderFormPage() {
             selectedSensorId,
         ])
     );
+
+    useEffect(() => {
+        if (!canManageReminders) {
+            router.replace('/(tabs)/sensors');
+        }
+    }, [canManageReminders, router]);
 
     // Populate the form when the reminder has been fetched.
     useEffect(() => {

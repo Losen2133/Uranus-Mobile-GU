@@ -26,6 +26,7 @@ import { useUserInfo } from "@/hooks/useUserInfo";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { LivestockData } from "@/interfaces/interfaces";
 import { deleteLivestock, fetchIndividualLivestock, harvestLivestock, proceedToNextPhase, updateLivestockImage } from "@/utils/apiFetch";
+import { canManageResources, isOrganizationManager } from "@/utils/rolePermissions";
 import * as ImagePicker from "expo-image-picker";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Menu } from "lucide-react-native";
@@ -372,8 +373,8 @@ export default function LivestockDetailPage() {
             
     const isUserAuthorized =
         livestockData?.added_by === fetchedUserInfo?.id ||
-        selectedOrganizationUserRole === "owner" ||
-        selectedOrganizationUserRole === "admin";
+        isOrganizationManager(selectedOrganizationUserRole);
+    const canManageLivestock = canManageResources(selectedOrganizationUserRole);
 
     return (
         <>
@@ -509,8 +510,8 @@ export default function LivestockDetailPage() {
                             setShowActionsheet(false)
                             setIsChangingPhase(true)
                         }} className={`m-2 ${
-                            isChangePhaseDisabled ? "bg-gray-200" : "bg-white"
-                        }`} disabled={isChangePhaseDisabled}>
+                            isChangePhaseDisabled || !canManageLivestock ? "bg-gray-200" : "bg-white"
+                        }`} disabled={isChangePhaseDisabled || !canManageLivestock}>
                             <ActionsheetItemText className={isChangePhaseDisabled ? "text-gray-400" : "text-black"}>Proceed to next Phase</ActionsheetItemText>
                         </ActionsheetItem>
                     )}
@@ -520,9 +521,9 @@ export default function LivestockDetailPage() {
                             setShowActionsheet(false);
                             setIsHarvesting(true);
                         }}
-                        disabled={isHarvestDisabled || isHarvested}
+                        disabled={isHarvestDisabled || isHarvested || !canManageLivestock}
                         className={`m-2 ${
-                            isHarvestDisabled || isHarvested ? "bg-gray-200" : "bg-white"
+                            isHarvestDisabled || isHarvested || !canManageLivestock ? "bg-gray-200" : "bg-white"
                         }`}
                     >
                         <ActionsheetItemText

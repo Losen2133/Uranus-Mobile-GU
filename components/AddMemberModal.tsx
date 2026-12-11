@@ -34,9 +34,14 @@ export default function AddMemberModal({
     user,
     onInvitationSent
 }: AddMemberModalProps) {
-    const availableRoles = roleList.filter(
-        (role) => !user || role.id > user?.role_id
-    )
+    const availableRoles = roleList.filter((role) => {
+        if (!user) return role.name !== "owner";
+        if (user.role_id === 1) return role.name !== "owner";
+        if (user.role_id === 2) {
+            return role.name === "maintenance" || role.name === "observer";
+        }
+        return false;
+    });
     const { selectedOrganizationId } = useOrganization();
     const [email, setEmail] = useState('');
     const [hasSubmitted, setHasSubmitted] = useState(false);

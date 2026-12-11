@@ -7,6 +7,7 @@ import {
     updateSensorMaintenanceReminderStatus
 } from "@/utils/apiFetch";
 import { formatDate, formatDateTime } from "@/utils/stringUtils";
+import { canManageResources } from "@/utils/rolePermissions";
 import { useState } from "react";
 import { ScrollView } from "react-native";
 import useAppToast from "./AppToast";
@@ -73,10 +74,7 @@ export default function MaintenanceReminderDetailModal({
         useState<ReminderStatus>("pending");
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
-    const isUserAuthorized =
-        maintenanceReminderData?.added_by === fetchedUserInfo?.id ||
-        userRole === "owner" ||
-        userRole === "admin";
+    const isUserAuthorized = canManageResources(userRole);
 
     // Update maintenance reminder status
     const handleUpdateStatus = async () => {

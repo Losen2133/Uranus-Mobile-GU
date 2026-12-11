@@ -15,11 +15,13 @@ import { validateRequiredText, validateWholeNumber } from "@/utils/validation";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
+import { canManageResources } from "@/utils/rolePermissions";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 export default function LivestockFormPage() {
     const [livestockProfiles, setLivestockProfiles] = useState<LivestockProfileData[]>([]);
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageLivestock = canManageResources(selectedOrganizationUserRole);
     const { fetchedUserSettings } = useUserSettings();
     const [loading, setLoading] = useState(false);
     const [onAction, setOnAction] = useState(false);
@@ -178,6 +180,12 @@ export default function LivestockFormPage() {
             setTempUnit(fetchedUserSettings.temp_unit as TempUnit);
         }
     }, [fetchedUserSettings]);
+
+    useEffect(() => {
+        if (!canManageLivestock) {
+            router.replace('/(tabs)/livestock');
+        }
+    }, [canManageLivestock, router]);
 
     useEffect(() => {
         if (useProfile === false) {

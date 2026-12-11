@@ -18,6 +18,7 @@ import { useFam } from "@/hooks/useFamOpacity";
 import { useOrganization } from "@/hooks/useOrganization";
 import { LivestockProfileData } from "@/interfaces/interfaces";
 import { deleteLivestockProfile, fetchLivestockProfileData } from "@/utils/apiFetch";
+import { canManageResources } from "@/utils/rolePermissions";
 import { capitalize, formatDate } from "@/utils/stringUtils";
 import { Picker } from "@react-native-picker/picker";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -25,7 +26,8 @@ import { useCallback, useMemo, useState } from "react";
 import { Pressable, RefreshControl, SectionList, StyleSheet } from "react-native";
 
 export default function LivestockProfilesScreen() {
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageProfiles = canManageResources(selectedOrganizationUserRole);
     const [query, setQuery] = useState('');
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -292,17 +294,19 @@ export default function LivestockProfilesScreen() {
                     />
                 )}
             </VStack>
-            <Fab
-                size="md"
-                placement="bottom right"
-                isHovered={false}
-                isDisabled={false}
-                className="mb-15"
-                onPress={() => router.push('/livestock/profileForm')}
-            >
-                <FabIcon as={AddIcon} />
-                <FabLabel>Create Profile</FabLabel>
-            </Fab>
+            {canManageProfiles && (
+                <Fab
+                    size="md"
+                    placement="bottom right"
+                    isHovered={false}
+                    isDisabled={false}
+                    className="mb-15"
+                    onPress={() => router.push('/livestock/profileForm')}
+                >
+                    <FabIcon as={AddIcon} />
+                    <FabLabel>Create Profile</FabLabel>
+                </Fab>
+            )}
             <AlertDialog
                 isOpen={isDeletingLivestockProfile}
                 onClose={() => setIsDeletingLivestockProfile(false)}

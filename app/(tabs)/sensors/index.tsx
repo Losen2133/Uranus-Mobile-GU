@@ -24,6 +24,7 @@ import { useFam } from "@/hooks/useFamOpacity";
 import { useOrganization } from "@/hooks/useOrganization";
 import { SensorData } from "@/interfaces/interfaces";
 import { deleteSensor, fetchSensorData, updateSensor } from "@/utils/apiFetch";
+import { canManageResources } from "@/utils/rolePermissions";
 import { Picker } from "@react-native-picker/picker";
 import { useFocusEffect, useRouter } from "expo-router";
 import { EllipsisVertical, Pencil, SearchIcon, Settings, Unlink } from "lucide-react-native";
@@ -58,7 +59,8 @@ const PURPOSE_ORDER: Exclude<SensorPurpose, "all">[] = [
 ];
 
 export default function SensorsScreen() {
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageSensors = canManageResources(selectedOrganizationUserRole);
     const [loading, setLoading] = useState(true);
     const [sensorData, setSensorData] = useState<SensorData[]>([]);
     const [query, setQuery] = useState("");
@@ -401,6 +403,11 @@ export default function SensorsScreen() {
                                             className="w-fit"
                                             placement="bottom right"
                                             closeOnSelect
+                                            disabledKeys={
+                                                canManageSensors
+                                                    ? []
+                                                    : ["edit", "Delete"]
+                                            }
                                             trigger={({ ...triggerProps }) => (
                                                 <Pressable className="items-center justify-center"
                                                     { ...triggerProps }

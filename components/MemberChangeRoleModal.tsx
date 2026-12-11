@@ -30,9 +30,14 @@ export default function MemberChangeRoleModal({
     user,
     onRoleUpdated
 }: MemberChangeRoleModalProps) {
-    const availableRoles = roleList.filter(
-        (role) => !user || role.id > user?.role_id
-    )
+    const availableRoles = roleList.filter((role) => {
+        if (!user) return role.name !== "owner";
+        if (user.role_id === 1) return role.name !== "owner";
+        if (user.role_id === 2) {
+            return role.name === "maintenance" || role.name === "observer";
+        }
+        return false;
+    });
     const [changingRole, setChangingRole] = useState(false);
     const [selectedRole, setSelectedRole] = useState(selectedMember?.role_id);
     const [confirmChangeRoleVisible, setConfirmChangeRoleVisible] = useState(false);

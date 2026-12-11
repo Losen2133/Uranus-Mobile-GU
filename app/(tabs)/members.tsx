@@ -22,6 +22,7 @@ import { useOrganization } from "@/hooks/useOrganization";
 import { useUserInfo } from "@/hooks/useUserInfo";
 import { OrganizationMember, Role } from "@/interfaces/interfaces";
 import { fetchMemberData, inviteMember, transferOrgOwnership, updateMemberRole, updateMemberStatus } from "@/utils/apiFetch";
+import { canManageMembers } from "@/utils/rolePermissions";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { Crown, EllipsisVertical, ListClock, Power, RefreshCcw, UserRoundPlus } from "lucide-react-native";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
@@ -38,7 +39,8 @@ export default function MembersScreen() {
     const [statusChanging, setStatusChanging] = useState(false);
     const [isAddMember, setIsAddMember] = useState(false);
     const [isViewingMember, setIsViewingMember] = useState(false);
-    const { selectedOrganizationId } = useOrganization();
+    const { selectedOrganizationId, selectedOrganizationUserRole } = useOrganization();
+    const canManageOrganizationMembers = canManageMembers(selectedOrganizationUserRole);
     const { fetchedUserInfo } = useUserInfo();
     const navigation = useNavigation();
     const [query, setQuery] = useState('');
@@ -52,7 +54,7 @@ export default function MembersScreen() {
     useLayoutEffect(() => {
         navigation.setOptions({
             headerRight: () =>
-                selectedOrganizationId ? (
+                selectedOrganizationId && canManageOrganizationMembers ? (
                     <>
                         <Button
                             className="h-8 w-8 rounded-full p-0 mr-2"
@@ -418,7 +420,7 @@ export default function MembersScreen() {
                                                                                 ? ["Change Role", "Deactivate"]
                                                                                 : []),
 
-                                                                            ...(user?.role_id !== 1 || item.role_id === 1 || !item.active
+                                                                                            ...(user?.role_id !== 1 || item.role_id === 1 || item.id === user?.id || !item.active
                                                                                 ? ["Transfer Ownership"]
                                                                                 : []),
                                                                         ]
